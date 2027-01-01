@@ -17,4 +17,3 @@ dependencies = ["htpy", "uvicorn", "starlette", "sse-starlette", "minilineplot>=
 [project.urls]
 Source = "https://github.com/bernie-skipole/webliveplot"
 
-"
