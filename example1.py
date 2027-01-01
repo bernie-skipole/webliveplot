@@ -1,7 +1,9 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#     "litestar[mako]",
+#     "htpy",
+#     "starlette",
+#     "sse-starlette",
 #     "uvicorn",
 #     "minilineplot",
 #     "webliveplot"

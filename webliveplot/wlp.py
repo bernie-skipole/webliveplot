@@ -1,27 +1,45 @@
+"""
+This provides two classes:
 
-import asyncio, collections, copy
+Plot - which creates a chart that can be updated with (time.time(), value) pairs.
+
+Page - which generates a web server, displaying a page of one or more Plot objects.
+
+A starlette asgi application is generated (available at page.app)
+
+and this can optionally be served by uvicorn by awaiting page.serve
+
+"""
+
+
+
+import asyncio, collections
 
 import uvicorn
 
 import minilineplot
 
-from .web.app import make_app
+from .app import make_app
 
 
 class Page(collections.UserList):
 
     """This object is a list of Plot objects plus extra methods:
        serve - a co-routine method to serve the web site
-       update - called to request connected browsers to update
-       the plots.
-       and attribute:
+       update - called to request connected browsers to update the plots.
+
+       And attributes:
        title - which is used as the web page title
+       plotlist - a list of plots as svg strings
+       app - the Starlette ASGI app generating the web pages
     """
 
     def __init__(self, initlist=None):
+        """Create a Page with a list of Plot objects"""
         super().__init__()
         if initlist is not None:
             if isinstance(initlist, Plot):
+                # initlist is a single Plot object
                 super().append(initlist)
             else:
                 try:
@@ -32,12 +50,17 @@ class Page(collections.UserList):
                     self._validate(item)
                     super().append(item)
 
+        # make list of plotstrings, avoiding strings of ''
+        self.plotlist = list(plot.plotstring for plot in self if plot.plotstring)
+
         # this event is triggered when update is called
         self.chart_event = asyncio.Event()
 
         # This attribute sets the web page title
         self.title = "WebLivePlot"
 
+        # The starlette ASGI application
+        self.app = make_app(self)
 
     def _validate(self, item):
         "Ensure items are all Plot objects"
@@ -45,34 +68,28 @@ class Page(collections.UserList):
             raise TypeError(f"Only Plot objects allowed, got {type(item).__name__}")
 
     def append(self, item):
-        "Override append to enforce type check"
+        "This overrides append to enforce type check"
         self._validate(item)
         super().append(item)
 
     def __setitem__(self, index, item):
-        "Override __setitem__ to enforce type check"
+        "This overrides __setitem__ to enforce type check"
         self._validate(item)
         super().__setitem__(index, item)
 
     def insert(self, index, item):
-        "Override insert to enforce type check"
+        "This overrides insert to enforce type check"
         self._validate(item)
         super().insert(index, item)
 
-    async def serve(self, basepath=None, host='localhost', port=8000):
-        "Await this to serve the page at /basepath/, if basepath is None, serve at /"
-        if basepath:
-            basepath = basepath.strip("/. ")
-        if basepath:
-            basepath = f"/{basepath}/"
-        else:
-            basepath = None
-        app = make_app(basepath, self)
-        config = uvicorn.Config(app=app, host=host, port=port, log_level="error")
+    async def serve(self, host='localhost', port=8000):
+        "Serve the application using uvicorn"
+        config = uvicorn.Config(app=self.app, host=host, port=port, log_level="error")
         await uvicorn.Server(config).serve()
 
     def update(self):
-        "Update the page by flagging an async event"
+        "Update the page by updating plotlist and flagging an async event"
+        self.plotlist = list(plot.plotstring for plot in self if plot.plotstring)
         self.chart_event.set()
         self.chart_event.clear()
 

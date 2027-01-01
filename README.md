@@ -156,45 +156,20 @@ It has attribute 'title' which sets the web page title.
 
 It has further methods:
 
-**serve(basepath=None, host='localhost', port=8000)**
+**serve(host='localhost', port=8000)**
 
 (async method) Await this to serve the web page.
-
-basepath is either None, or a string such as '/graph/' which will set a path segment which will be prepended to the URL path.
 
 host is a string, set it to '0.0.0.0' if you want to serve it external to localhost. 
 
 port is an integer
 
+The Page object also has an 'app' attribute which is a Starlette ASGI application. As an alternative to calling the serve method it would be possible to use uvicorn directly serving this app.
+
 **update()**
 
 This requests any connected browser to refresh the charts, and should be called after any page putpoint's are called. If not called, an automatic update will occur every thirty seconds.
 
-**The web page**
-
-The web page is produced via Mako templates beneath webliveplot/web/templates and is generated with the litestar framework, using htmx, and served with uvicorn.
-
-https://www.makotemplates.org/
-
-https://litestar.dev/
-
-https://htmx.org/
-
-https://uvicorn.dev/
-
-The plots are generated using
-
-https://github.com/bernie-skipole/minilineplot
-
-The site CSS files are under webliveplot/web/static, and consist of normalize.css and sakura.css to provide a very minimalist classless CSS layout.
-
-https://github.com/necolas/normalize.css/
-
-https://github.com/oxalorg/sakura
-
-The plots are simply displayed one below the other. To change the layout, try altering the template webliveplot/web/templates/charts.html, and your own CSS links could be placed in webliveplot/web/templates/chartpage.html.
-
-All dependencies, htmx javascript and CSS files have their own licence requirements available via the above links, the remaining code is public domain as far as I'm concerned, feel free to use it as you wish.
 
 
 
