@@ -1,11 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#     "htpy",
-#     "starlette",
-#     "sse-starlette",
-#     "uvicorn",
-#     "minilineplot",
 #     "webliveplot"
 # ]
 # ///
